@@ -118,6 +118,17 @@
         <div class="property-group">
           <div class="group-title">元件对齐 <span class="hint">(Ctrl+点击多选后可用)</span></div>
           <div class="align-buttons">
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('top')">
+                顶部对齐
+              </el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('center-v')">
+                垂直居中
+              </el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('bottom')">
+                底部对齐
+              </el-button>
+          </div>
+          <div class="align-buttons" style="margin-top: 8px;">
               <el-button size="small" :disabled="!canAlign" @click="alignElements('left')">
                 左对齐
               </el-button>
