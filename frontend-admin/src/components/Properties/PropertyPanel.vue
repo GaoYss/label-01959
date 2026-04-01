@@ -118,15 +118,16 @@
         <div class="property-group">
           <div class="group-title">元件对齐 <span class="hint">(Ctrl+点击多选后可用)</span></div>
           <div class="align-buttons">
-              <el-button size="small" :disabled="!canAlign" @click="alignElements('left')">
-                左对齐
-              </el-button>
-              <el-button size="small" :disabled="!canAlign" @click="alignElements('center-h')">
-                水平居中
-              </el-button>
-              <el-button size="small" :disabled="!canAlign" @click="alignElements('right')">
-                右对齐
-              </el-button>
+            <div class="align-row">
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('left')">左对齐</el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('center-h')">水平居中</el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('right')">右对齐</el-button>
+            </div>
+            <div class="align-row">
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('top')">顶部对齐</el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('center-v')">垂直居中</el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('bottom')">底部对齐</el-button>
+            </div>
           </div>
           <el-divider />
           <div class="action-buttons">
@@ -258,7 +259,10 @@ const remove = () => {
 }
 
 .align-buttons {
-  display: flex; gap: 8px; justify-content: center;
+  display: flex; flex-direction: column; gap: 8px;
+  .align-row {
+    display: flex; gap: 8px; justify-content: center;
+  }
 }
 
 .action-buttons {
