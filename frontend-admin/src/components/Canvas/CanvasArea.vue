@@ -1,5 +1,5 @@
 <template>
-  <div class="canvas-area card">
+  <div class="canvas-area card" tabindex="0" @keydown="handleKeyDown">
     <div class="canvas-wrapper" ref="wrapperRef" @click.self="clearSelection" @drop="handleDrop" @dragover="handleDragOver">
       <div class="canvas-container" :style="canvasContainerStyle">
         <canvas ref="canvasRef" :width="store.canvasPixelWidth" :height="store.canvasPixelHeight" class="export-canvas" />
@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import TextElement from './elements/TextElement.vue'
 import RectElement from './elements/RectElement.vue'
@@ -41,7 +41,7 @@ import BarcodeElement from './elements/BarcodeElement.vue'
 import QrcodeElement from './elements/QrcodeElement.vue'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const store = useCanvasStore()
 const canvasRef = ref(null)
@@ -322,6 +322,53 @@ const exportCanvas = async (type) => {
     ElMessage.success('PNG 导出成功')
   }
 }
+
+const handleKeyDown = async (e) => {
+  const hasSelection = store.selectedElementIds.length > 0
+
+  if ((e.key === 'Delete' || e.key === 'Backspace') && hasSelection) {
+    e.preventDefault()
+    try {
+      await ElMessageBox.confirm('确定要删除该元件吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+      const idsToDelete = [...store.selectedElementIds]
+      idsToDelete.forEach(id => store.deleteElement(id))
+      ElMessage.success('删除成功')
+    } catch {
+    }
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && hasSelection) {
+    e.preventDefault()
+    const idsToDuplicate = [...store.selectedElementIds]
+    idsToDuplicate.forEach(id => store.duplicateElement(id))
+    ElMessage.success('已复制')
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+    e.preventDefault()
+    store.selectedElementIds = store.elements.filter(el => el.visible).map(el => el.id)
+    if (store.selectedElementIds.length > 0) {
+      store.selectedElementId = store.selectedElementIds[store.selectedElementIds.length - 1]
+    }
+  }
+
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    store.clearSelection()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', handleKeyDown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeyDown)
+})
 
 defineExpose({ exportCanvas })
 </script>
