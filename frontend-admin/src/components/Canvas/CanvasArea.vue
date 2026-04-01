@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import TextElement from './elements/TextElement.vue'
 import RectElement from './elements/RectElement.vue'
@@ -41,7 +41,7 @@ import BarcodeElement from './elements/BarcodeElement.vue'
 import QrcodeElement from './elements/QrcodeElement.vue'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const store = useCanvasStore()
 const canvasRef = ref(null)
@@ -322,6 +322,61 @@ const exportCanvas = async (type) => {
     ElMessage.success('PNG 导出成功')
   }
 }
+
+const handleKeyDown = async (e) => {
+  const hasSelection = store.selectedElementIds.length > 0
+
+  switch (e.key) {
+    case 'Delete':
+    case 'Backspace':
+      if (hasSelection) {
+        e.preventDefault()
+        try {
+          await ElMessageBox.confirm('确定要删除该元件吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          })
+          const ids = [...store.selectedElementIds]
+          ids.forEach(id => store.deleteElement(id))
+          ElMessage.success('已删除')
+        } catch {
+        }
+      }
+      break
+    case 'd':
+    case 'D':
+      if ((e.ctrlKey || e.metaKey) && hasSelection) {
+        e.preventDefault()
+        const ids = [...store.selectedElementIds]
+        ids.forEach(id => store.duplicateElement(id))
+        ElMessage.success('已复制')
+      }
+      break
+    case 'a':
+    case 'A':
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        store.selectedElementIds = store.elements.map(el => el.id)
+        if (store.selectedElementIds.length > 0) {
+          store.selectedElementId = store.selectedElementIds[store.selectedElementIds.length - 1]
+        }
+      }
+      break
+    case 'Escape':
+      e.preventDefault()
+      store.clearSelection()
+      break
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', handleKeyDown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeyDown)
+})
 
 defineExpose({ exportCanvas })
 </script>
