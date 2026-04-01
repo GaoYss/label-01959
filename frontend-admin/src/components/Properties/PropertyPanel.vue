@@ -128,6 +128,17 @@
                 右对齐
               </el-button>
           </div>
+          <div class="align-buttons">
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('top')">
+                顶部对齐
+              </el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('center-v')">
+                垂直居中
+              </el-button>
+              <el-button size="small" :disabled="!canAlign" @click="alignElements('bottom')">
+                底部对齐
+              </el-button>
+          </div>
           <el-divider />
           <div class="action-buttons">
             <el-button size="small" @click="duplicate">复制元件</el-button>
